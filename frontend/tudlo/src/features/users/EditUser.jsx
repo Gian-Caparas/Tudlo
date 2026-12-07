@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { Modal } from '@/components/ui/Modal.jsx'
 import { usersService } from '@/services/usersService.js'
 
+// Labels used in the modal title (e.g., "Edit Teacher")
 const roleLabels = {
   TEACHER: 'Teacher',
   STUDENT: 'Student',
 }
 
+// Modal form to edit a user's first/last name and pass the updated user to onUpdated
 export function EditUser({ user, onClose, onUpdated }) {
+  // Pre-fill inputs with the user's current name
   const [form, setForm] = useState({
     firstName: user.firstName ?? '',
     lastName: user.lastName ?? '',
@@ -15,10 +18,12 @@ export function EditUser({ user, onClose, onUpdated }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
+  // Shared handler: updates whichever field matches the input's `name`
   function updateField(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
   }
 
+  // Save updated name to backend, then notify parent to refresh the row
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
@@ -38,6 +43,7 @@ export function EditUser({ user, onClose, onUpdated }) {
     }
   }
 
+  // Match backend max length limits (100 for students, 150 for others)
   const nameLength = user.userType === 'STUDENT' ? 100 : 150
 
   return (

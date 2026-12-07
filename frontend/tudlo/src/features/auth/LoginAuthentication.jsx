@@ -2,11 +2,14 @@ import { useState, useId, useEffect } from "react";
 import { Icon } from "@/components/ui/Icon.jsx";
 import { authService } from "@/services/authService";
 
+// Login form: validates credentials, calls authService.login(), and passes the user to onLogin
 export function LoginView({ onLogin, initialError = "" }) {
+  // Form inputs and UI state
   const [userIdNumber, setUserIdNumber] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
 
+  // Sync error if parent updates initialError (e.g., expired session)
   useEffect(() => {
     setError(initialError);
   }, [initialError]);
@@ -14,21 +17,25 @@ export function LoginView({ onLogin, initialError = "" }) {
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({ userIdNumber: "", password: "" });
 
+  // Unique IDs linking labels and errors to inputs for accessibility
   const userIdNumberId = useId();
   const passwordId = useId();
   const errorId = useId();
 
+  // Check User ID is not empty and at least 5 characters
   function validateUserIdNumber(value) {
     if (!value) return "User ID number is required";
     if (value.length < 5) return "User ID number must be at least 5 characters";
     return "";
   }
 
+  // Check password is not empty
   function validatePassword(value) {
     if (!value) return "Password is required";
     return "";
   }
 
+  // Validate both fields and return true only if both pass
   function validateForm() {
     const userIdNumberErr = validateUserIdNumber(userIdNumber);
     const passwordErr = validatePassword(password);
@@ -36,18 +43,21 @@ export function LoginView({ onLogin, initialError = "" }) {
     return !userIdNumberErr && !passwordErr;
   }
 
+  // Update User ID state and clear/re-check errors while typing
   function handleUserIdNumberChange(e) {
     setUserIdNumber(e.target.value);
     if (fieldErrors.userIdNumber) setFieldErrors(prev => ({ ...prev, userIdNumber: validateUserIdNumber(e.target.value) }));
     if (error) setError("");
   }
 
+  // Update password state and clear/re-check errors while typing
   function handlePasswordChange(e) {
     setPassword(e.target.value);
     if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: validatePassword(e.target.value) }));
     if (error) setError("");
   }
 
+  // Handle form submit: validate -> call login API -> pass user to parent
   async function submit(e) {
     e.preventDefault();
     if (!validateForm()) return;

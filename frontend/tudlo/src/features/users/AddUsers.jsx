@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { Modal } from '@/components/ui/Modal.jsx'
 import { usersService } from '@/services/usersService.js'
 
-// Human-readable role names
+// Display labels for backend role codes
 const roleLabels = {
   ADMIN: 'Admin',
   TEACHER: 'Teacher',
   STUDENT: 'Student',
 }
 
+// Modal form to create a new user account and pass it back via onCreated
 export function AddUsers({ roles, onClose, onCreated }) {
   // Form fields (role defaults to the first assignable role)
   const [form, setForm] = useState({
@@ -18,16 +19,15 @@ export function AddUsers({ roles, onClose, onCreated }) {
     userType: roles[0] ?? 'TEACHER',
   })
 
-  // Submit state
-  const [error, setError] = useState('')   // error message from API
-  const [saving, setSaving] = useState(false) // request in progress
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  // Generic input handler: updates the field matching input's name
+  // Shared handler: updates whichever field matches the input's `name`
   function updateField(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
   }
 
-  // Submit form: create user, then notify parent; show error on failure
+  // Send new user to backend, then notify parent to update the table
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
@@ -39,7 +39,7 @@ export function AddUsers({ roles, onClose, onCreated }) {
         password: form.password,
         userType: form.userType,
       })
-      onCreated(user) // parent adds it to the list + closes modal
+      onCreated(user)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -50,14 +50,12 @@ export function AddUsers({ roles, onClose, onCreated }) {
   return (
     <Modal
       title="Add teacher"
-      // Block closing while saving
       onClose={saving ? () => {} : onClose}
       footer={
         <>
           <button className="btn ghost" type="button" onClick={onClose} disabled={saving}>
             Cancel
           </button>
-          {/* Submits the form below via its id */}
           <button className="btn primary" type="submit" form="add-user-form" disabled={saving}>
             {saving ? 'Adding...' : 'Add teacher'}
           </button>
@@ -67,10 +65,8 @@ export function AddUsers({ roles, onClose, onCreated }) {
       <form id="add-user-form" className="form-grid add-user-form" onSubmit={handleSubmit}>
         <p className="modal-copy">The user ID number will be assigned automatically.</p>
 
-        {/* Error banner (only when there's an error) */}
         {error && <p className="users-form-error" role="alert">{error}</p>}
 
-        {/* First name */}
         <label>
           First name
           <input
@@ -84,7 +80,6 @@ export function AddUsers({ roles, onClose, onCreated }) {
           />
         </label>
 
-        {/* Last name */}
         <label>
           Last name
           <input
@@ -98,7 +93,6 @@ export function AddUsers({ roles, onClose, onCreated }) {
           />
         </label>
 
-        {/* Password with hint */}
         <label>
           Password
           <input
@@ -113,7 +107,6 @@ export function AddUsers({ roles, onClose, onCreated }) {
           />
           <small className="users-field-hint">Use at least 8 characters.</small>
         </label>
-
         <label>
           Role
           {roles.length === 1 ? (

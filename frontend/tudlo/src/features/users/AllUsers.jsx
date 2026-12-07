@@ -9,38 +9,39 @@ import { usersService } from '@/services/usersService.js'
 import { AddUsers } from './AddUsers.jsx'
 import { EditUser } from './EditUser.jsx'
 
-// Human-readable labels for each role
+// Display labels for backend role codes
 const roleLabels = {
   ADMIN: 'Admin',
   TEACHER: 'Teacher',
   STUDENT: 'Student',
 }
 
-// Combine first + last name into a single display name
+// Join first and last name cleanly
 function getFullName(user) {
   return [user.firstName, user.lastName].filter(Boolean).join(' ')
 }
 
+// Admin User Management view: fetches users, filters them, and opens Add/Edit modals
 export function AllUsers() {
   const { role: actorRole } = useAuth()
 
-  // --- Data state ---
-  const [users, setUsers] = useState([])          // list of users from server
-  const [loading, setLoading] = useState(true)    // fetch in progress
-  const [loadError, setLoadError] = useState('')  // fetch error message
-  const [retryCount, setRetryCount] = useState(0) // bump to re-run fetch
+  // Data state
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [retryCount, setRetryCount] = useState(0)
 
-  // --- UI state ---
-  const [search, setSearch] = useState('')             // search input
-  const [roleFilter, setRoleFilter] = useState('ALL')  // role dropdown
-  const [showAddUser, setShowAddUser] = useState(false) // show add modal
+  // UI state (search, filter, modals, status message)
+  const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState('ALL')
+  const [showAddUser, setShowAddUser] = useState(false)
   const [editingUser, setEditingUser] = useState(null)
-  const [notice, setNotice] = useState('')              // success message
+  const [notice, setNotice] = useState('')
 
-  // Student accounts are provisioned through class-list import, not user management.
+  // Roles this admin can create (students are added via class-list import instead)
   const availableRoles = assignableRoles(actorRole).filter((role) => role !== 'STUDENT')
 
-  // Fetch all users on mount (and whenever retryCount changes)
+  // Fetch all users on load and whenever Retry is clicked
   useEffect(() => {
     let active = true
     setLoading(true)
@@ -51,11 +52,11 @@ export function AllUsers() {
       .catch((err) => { if (active) setLoadError(err.message) })
       .finally(() => { if (active) setLoading(false) })
 
-    // Prevent state updates if component unmounted mid-fetch
+    // Ignore response if component unmounts before fetch finishes
     return () => { active = false }
   }, [retryCount])
 
-  // Filter users by search text (name or ID) and selected role
+  // Filter users by search query (name or ID) and selected role
   const filteredUsers = useMemo(() => {
     const query = search.trim().toLowerCase()
     return users.filter((user) => {
@@ -68,18 +69,19 @@ export function AllUsers() {
     })
   }, [users, search, roleFilter])
 
-  // Counts for the summary strip
+  // Summary counts per role
   const teacherCount = users.filter((u) => u.userType === 'TEACHER').length
   const studentCount = users.filter((u) => u.userType === 'STUDENT').length
   const adminCount = users.filter((u) => u.userType === 'ADMIN').length
 
-  // Called when a new teacher is created in the AddUsers modal.
+  // Add newly created user to the list and close the Add modal
   function handleCreated(user) {
     setUsers((current) => [...current, user])
     setShowAddUser(false)
     setNotice(`${getFullName(user)} was added with user ID ${user.userIdNumber}.`)
   }
 
+  // Replace edited user in the list and close the Edit modal
   function handleUpdated(user) {
     setUsers((current) => current.map((existing) => (existing.id === user.id ? user : existing)))
     setEditingUser(null)
@@ -88,7 +90,6 @@ export function AllUsers() {
 
   return (
     <div className="users-page">
-      {/* Page title + teacher creation action */}
       <PageHeader
         eyebrow="ADMINISTRATION"
         title="User Management"
@@ -100,20 +101,15 @@ export function AllUsers() {
           </button>
         )}
       />
-
-      {/* Summary metrics: total, admins, teachers, students */}
       <section className="metric-strip users-metrics" aria-label="User summary">
         <div><strong>{users.length}</strong><span>Total users</span></div>
         <div><strong>{adminCount}</strong><span>Admins</span></div>
         <div><strong>{teacherCount}</strong><span>Teachers</span></div>
         <div><strong>{studentCount}</strong><span>Students</span></div>
       </section>
-
-      {/* Success notice after adding a user */}
       {notice && <p className="users-message" role="status">{notice}</p>}
 
       <section className="card users-card" aria-label="All users">
-        {/* Search + role filter toolbar */}
         <div className="toolbar">
           <label className="search">
             <Icon name="search" size={15} />
@@ -136,8 +132,6 @@ export function AllUsers() {
             ))}
           </select>
         </div>
-
-        {/* Error banner with retry button */}
         {loadError && (
           <div className="users-message users-error" role="alert">
             <span>{loadError}</span>
@@ -150,8 +144,6 @@ export function AllUsers() {
             </button>
           </div>
         )}
-
-        {/* Users table: shows loading / empty / rows */}
         <div className="table-wrap users-table-wrap">
           <table className="users-table">
             <thead>
@@ -206,8 +198,6 @@ export function AllUsers() {
           </table>
         </div>
       </section>
-
-      {/* Add user modal */}
       {showAddUser && (
         <AddUsers
           roles={availableRoles}
