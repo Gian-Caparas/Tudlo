@@ -1,139 +1,171 @@
-# Tudlo: Learning Analytics for Tracking Progress and Identifying Learning Gaps
+<div align="center">
 
-Tudlo is a web-based learning analytics system that helps teachers see **where** students struggle, not just how they scored overall. It combines LMS assessment results and submission records into one dashboard, analyzes performance by topic and learning outcome, tracks progress over time, and flags students who may need additional support.
+# Tudlo
 
-> **Course:** CSIT321 – Applications Development and Emerging Technology | CSIT340 - Industry Elective
+**Learning Analytics Platform for Tracking Academic Progress and Identifying Learning Gaps**
 
-> **School:** Cebu Institute of Technology – University, College of Computer Studies
+[![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![MariaDB](https://img.shields.io/badge/MariaDB-10.4+-003545?style=flat-square&logo=mariadb&logoColor=white)](https://mariadb.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
-> **Team:** Groufings
+</div>
+
+---
+
+## Overview
+
+**Tudlo** is a full-stack learning analytics web application designed to help educators see **where** students struggle—not just how they scored overall. Traditional Learning Management Systems (LMS) surface aggregate grades and isolated activity sheets, masking topic-level weaknesses and delaying timely intervention.
+
+Tudlo consolidates class lists, subject offerings, assessments, activities, and item-level scores into a unified platform that:
+
+- Analyzes student mastery by subject, section, assessment, and learning topic
+- Visualizes class-wide performance gaps through heatmaps and at-risk flags
+- Tracks longitudinal student progress across assessments and terms
+- Provides role-tailored portals for **Administrators**, **Teachers**, and **Students**
 
 ---
 
 ## Table of Contents
 
-1. [The Problem](#the-problem)
-2. [Features](#features)
-3. [Tech Stack](#tech-stack)
-4. [Project Structure](#project-structure)
-5. [Getting Started](#getting-started)
-6. [Configuration](#configuration)
-7. [CSV Import Template](#csv-import-template)
-8. [Business Rules](#business-rules)
-9. [API Overview](#api-overview)
-10. [Git Workflow](#git-workflow)
-11. [Testing](#testing)
-12. [Sprint Plan](#sprint-plan)
-13. [Project Objectives](#project-objectives)
-14. [Team](#team)
+- [Key Features](#key-features)
+- [Architecture & Tech Stack](#architecture--tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Configuration](#configuration)
+- [Data Import & Sample Datasets](#data-import--sample-datasets)
+- [Security & Access Control](#security--access-control)
+- [API Reference](#api-reference)
+- [Testing & Verification](#testing--verification)
+- [Contributing & Git Workflow](#contributing--git-workflow)
+- [Academic Context & Team](#academic-context--team)
+- [License](#license)
 
 ---
 
-## The Problem
+## Key Features
 
-LMS records mostly show overall grades and separate activity reports. A student may perform well in design but struggle with programming, yet the overall grade hides this difference. Reviewing scores, submissions, and topic performance one by one is slow, which delays support for students who are falling behind.
+### Teacher Portal
+- **Analytics Dashboard**: View class-level performance summaries, score distributions, and submission trends across assigned subject offerings.
+- **Learning Gap Analysis**: Generate topic-level performance heatmaps, recalculate learning gaps on demand, and identify at-risk students per offering or across all assigned classes.
+- **Excel & Bulk Class List Import**: Upload `.xlsx` / `.xls` spreadsheets (parsed server-side with Apache POI) or submit JSON payloads to populate class rosters and records.
+- **Subject & Section Mapping**: Manage subjects, class sections, subject offerings, assessments, activities, and scores.
+- **Student Management & Support Tracking**: Inspect individual student performance histories and coordinate targeted academic support.
 
-## Features
+### Student Portal
+- **My Learning & Progress**: Track personal progress summaries, assessment scores, activities, and identified learning gaps across enrolled subject offerings.
 
-### Must-have
-- **Teacher accounts and class management**: secure login, manage assigned classes and student records
-- **Data entry and CSV import**: upload assessment and submission records, with row validation; missing scores are distinguished from zero scores
-- **Topic and outcome mapping**: assign questions or rubric criteria to topics, learning outcomes, and maximum scores
-- **Analytics dashboard**: class averages, pass rates, submission completion, individual performance
-- **Learning-gap analysis**: topic performance heatmap and most-missed questions or criteria
-- **Progress tracking and support flags**: performance across assessments; flags for below-threshold scores and overdue submissions
+### Administrator Portal
+- **User Account Management**: Create, view, and manage `ADMIN`, `TEACHER`, and `STUDENT` accounts with sequential user ID generation and BCrypt password hashing.
+- **Full Operational Visibility**: Oversee sections, subject offerings, and academic records across the institution.
 
-### Should-have
-- Report filters (class, student, assessment, topic, learning outcome)
-- Support activity records with follow-up assessment comparison
-- Report export (CSV; PDF as a stretch goal)
+---
 
-### Nice-to-have (out of scope for the 2-week sprint)
-- AI-assisted insights
-- Student access to their own progress
-- Direct LMS API integration
+## Architecture & Tech Stack
 
-## Tech Stack
+```mermaid
+flowchart LR
+    Client["React 19 + Vite 8 SPA<br/>(Tailwind CSS 4)"]
+    API["Spring Boot 4.1.2 REST API<br/>(Spring Security + JWT + RBAC)"]
+    POI["Apache POI 5.3.0<br/>(.xlsx / .xls Import)"]
+    DB[("MariaDB 10.4+<br/>(H2 for Tests)")]
 
-| Layer | Technology |
+    Client -- "HTTPS / JSON + Bearer JWT" --> API
+    API --> POI
+    API -- "Spring Data JPA / Hibernate" --> DB
+```
+
+| Layer | Technologies |
 |---|---|
-| Frontend | React 19, Vite 8, Tailwind CSS 4 |
-| Backend | Spring Boot 4.1.2, Java 21, Spring Web MVC, Spring Data JPA, Spring Security, Bean Validation, JJWT 0.12.6 |
-| Database | MariaDB (XAMPP for local development) |
-| Test database | H2 |
+| **Frontend** | React 19, Vite 8, Tailwind CSS 4, ESLint 10 |
+| **Backend** | Java 21, Spring Boot 4.1.2, Spring Web MVC, Spring Data JPA, Spring Security, Jakarta Bean Validation, Lombok |
+| **Authentication** | Stateless JWT (`JJWT 0.12.6`, HS256) with BCrypt password hashing |
+| **File Processing** | Apache POI 5.3.0 (`poi`, `poi-ooxml`) for `.xlsx` / `.xls` workbook ingestion |
+| **Database** | MariaDB 10.4+ (production/local via XAMPP), H2 in-memory database (automated tests) |
+
+---
 
 ## Project Structure
 
 ```text
 Tudlo/
-├─ README.md
-├─ backend/
-│  └─ tudlo/                         Spring Boot API
-│     ├─ pom.xml
-│     └─ src/
-│        ├─ main/java/com/csit321G6/groufings/tudlo/
-│        │  ├─ TudloApplication.java
-│        │  ├─ config/               application and security configuration
-│        │  ├─ common/               shared CRUD base classes and API errors
-│        │  ├─ security/             role and data-ownership policies
-│        │  ├─ controller/           REST endpoints
-│        │  ├─ dto/                  request and response data transfer objects
-│        │  ├─ entity/               JPA entities and domain enums
-│        │  ├─ repo/                 Spring Data repositories
-│        │  └─ service/              business logic
-│        ├─ main/resources/
-│        │  ├─ application.properties
-│        │  ├─ application-local.properties.example
-│        └─ test/java/com/csit321G6/groufings/tudlo/
-│           └─ TudloApplicationTests.java
-└─ frontend/
-   └─ tudlo/                          React app
-      ├─ package.json
-      ├─ vite.config.js
-      ├─ public/
-      └─ src/
-         ├─ App.jsx
-         ├─ main.jsx
-         ├─ components/
-         ├─ features/
-         ├─ layout/
-         ├─ mockdata/
-         ├─ pages/
-         │  ├─ admin/
-         │  ├─ student/
-         │  ├─ teacher/
-         │  └─ Login.jsx
-         └─ services/
+├── 10_sample_subject_datasets/          # Ready-to-use .xlsx datasets for testing imports
+├── backend/
+│   └── tudlo/                           # Spring Boot REST API
+│       ├── pom.xml
+│       ├── mvnw / mvnw.cmd
+│       └── src/
+│           ├── main/
+│           │   ├── java/com/csit321G6/groufings/tudlo/
+│           │   │   ├── TudloApplication.java
+│           │   │   ├── common/          # Shared CrudController/CrudService & exception handling
+│           │   │   ├── config/          # SecurityConfig, JWT filter/util, AdminBootstrapSeeder, Dialect
+│           │   │   ├── controller/      # REST API controllers
+│           │   │   ├── dto/             # Request/response DTOs
+│           │   │   ├── entity/          # JPA entities & UserType enum
+│           │   │   ├── repository/      # Spring Data JPA repositories
+│           │   │   ├── security/        # AccessPolicy (role & resource ownership enforcement)
+│           │   │   └── service/         # Domain & analytics business logic
+│           │   └── resources/
+│           │       └── application.properties
+│           └── test/                    # Unit, JPA, and Spring Security integration tests
+├── frontend/
+│   └── tudlo/                           # React + Vite SPA
+│       ├── package.json
+│       ├── vite.config.js
+│       ├── .env.example
+│       └── src/
+│           ├── components/              # Shared layout elements & reusable UI primitives
+│           ├── config/                  # Environment configuration
+│           ├── context/                 # AuthContext provider
+│           ├── features/                # Feature views (dashboard, learning-gaps, assess-data, etc.)
+│           ├── hooks/                   # Custom React hooks (useAuth, useTeacher)
+│           ├── layout/                  # MainLayout shell
+│           ├── lib/                     # Fetch/API client wrapper
+│           ├── pages/                   # Role-scoped route pages (admin/, teacher/, student/)
+│           ├── routes/                  # Application route definitions
+│           ├── services/                # Domain API service modules
+│           └── utils/                   # Permissions & scoring helpers
+├── LICENSE
+└── README.md
 ```
 
-The backend uses a **layer-based package structure**: controllers handle HTTP requests, services contain business logic, repositories access persisted data, entities represent the domain, and DTOs define request and response data. Shared classes and configuration remain in `common/` and `config/`.
-
-The frontend keeps screen-level page components under `pages/`, grouped by role (`admin`, `teacher`, and `student`). Feature-specific modules and authentication components live under `features/`.
+---
 
 ## Getting Started
 
 ### Prerequisites
 
-- Java 21
-- Maven 3.9+ (or use the included `mvnw`)
-- Node.js 20+ and npm
-- MariaDB 10.4+ (for example, the MariaDB server included with XAMPP)
+- **Java 21** (JDK 21)
+- **Maven 3.9+** *(or use the bundled Maven Wrapper `./mvnw` / `.\mvnw.cmd`)*
+- **Node.js 20+** and **npm**
+- **MariaDB 10.4+** *(e.g., via XAMPP, Docker, or a local MariaDB installation)*
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Gian-Caparas/Tudlo.git
 cd Tudlo
 ```
 
-### 2. Set up the database
+### 2. Create the Database
 
-Start the MariaDB module in XAMPP, then create a database named `tudlo` in phpMyAdmin.
-For local development, Hibernate creates or updates the tables and `DataSeeder` adds demo rows when the backend starts with an empty database.
+Start your MariaDB server and create an empty database named `tudlo`:
 
-### 3. Configure and run the backend
+```sql
+CREATE DATABASE IF NOT EXISTS tudlo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-Set a local JWT secret of at least 32 bytes in the current PowerShell session:
+On startup, Hibernate (`ddl-auto=update`) initializes the schema automatically, and `AdminBootstrapSeeder` provisions a default administrator account if the `user` table is empty.
+
+### 3. Configure and Run the Backend
+
+Generate a secure JWT secret (minimum 32 bytes) and start the Spring Boot API:
+
+**Windows (PowerShell):**
 
 ```powershell
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
@@ -141,217 +173,238 @@ $bytes = New-Object byte[] 48
 $rng.GetBytes($bytes)
 $env:APP_JWT_SECRET = [Convert]::ToBase64String($bytes)
 $rng.Dispose()
-```
 
-Then start the API:
-
-```powershell
 cd backend\tudlo
 .\mvnw.cmd spring-boot:run
 ```
 
-- API: http://localhost:8080
-
-Never commit your real environment values or local properties.
-
-On an empty database, the backend seeds these local demo accounts:
-
-| Role | User ID number | Password |
-|---|---|---|
-| Teacher | `2026-0001` | `admin123` |
-| Teacher | `2026-0002` | `admin123` |
-| Student | `2026-0003` | `pass1234` |
-| Admin | `2026-0008` | `admin123` |
-
-The demo accounts are not added when the database already contains unrelated users. Existing local databases with demo users created by an older version have their original plaintext demo passwords upgraded to BCrypt on startup. Change demo credentials before using the database outside local development.
-
-The checked-in [application-local.properties.example](backend/tudlo/src/main/resources/application-local.properties.example) documents local-only settings. To use it, copy it to `application-local.properties` in the same resources folder, set the referenced environment variables, and activate the `local` profile (for example, set `$env:SPRING_PROFILES_ACTIVE = 'local'` before launching). The real file is ignored by Git.
-
-### 4. Run the frontend
+**macOS / Linux (Bash):**
 
 ```bash
-cd frontend\tudlo
+export APP_JWT_SECRET="$(openssl rand -base64 48)"
+
+cd backend/tudlo
+./mvnw spring-boot:run
+```
+
+The backend API will start at `http://localhost:8080`.
+
+### 4. Configure and Run the Frontend
+
+```bash
+cd frontend/tudlo
+cp .env.example .env
 npm install
-npm run lint
 npm run dev
 ```
 
-- App: http://localhost:5173
+The frontend application will start at `http://localhost:5173`.
 
-## Configuration
+### Default Bootstrap Account
 
-### Backend
+When starting against an empty database, `AdminBootstrapSeeder` creates a single default `ADMIN` account:
 
-```properties
-spring.datasource.url=jdbc:mariadb://localhost:3306/tudlo
-spring.datasource.username=${DB_USERNAME:root}
-spring.datasource.password=${DB_PASSWORD:}
-app.jwt.secret=${APP_JWT_SECRET:}
-app.jwt.expiration-ms=${APP_JWT_EXPIRATION_MS:86400000}
-```
+| Role | User ID Number | Password |
+|---|---|---|
+| `ADMIN` | `2026-0001` | `admin123` |
 
-Set `APP_JWT_SECRET` to at least 32 bytes. MariaDB credentials can be supplied through `DB_USERNAME` and `DB_PASSWORD`.
-
-### Frontend
-
-```env
-VITE_API_URL=http://localhost:8080/api
-```
-
-Copy `frontend/tudlo/.env.example` to `.env` to override the API URL. The frontend stores the complete login session in `localStorage` under `tudlo_session` so refresh preserves login. This makes the bearer token readable to JavaScript; production deployments should consider secure, HttpOnly cookies to reduce token exposure if an XSS vulnerability occurs.
-
-Never commit real passwords or JWT secrets.
-
-## CSV Import Template
-
-Tudlo uses a **long format** (one row per student per item) because it is easy to validate:
-
-```csv
-student_no,item_label,points_earned,submitted_at
-2023-0001,Q1,4,2026-11-10
-2023-0001,Q2,,2026-11-10
-2023-0002,Q1,0,2026-11-10
-```
-
-- A **blank** `points_earned` means the score is **missing**.
-- A `0` means the student **scored zero**.
-- Download the template from the Import page or `GET /api/imports/template`.
-
-Each row is validated for: unknown `student_no`, unknown `item_label`, points above the item's maximum, negative values, wrong data types, and duplicate rows. The import returns a summary:
-
-```json
-{
-  "totalRows": 120,
-  "imported": 117,
-  "errors": [
-    { "row": 14, "message": "Unknown student_no 2023-9999" }
-  ]
-}
-```
-
-Valid rows are imported and invalid rows are reported, so one bad row never blocks the whole file.
-
-## Business Rules
-
-### Roles and access
-
-The server enforces strict role ranking: **DEVELOPER (4) > ADMIN (3) > TEACHER (2) > STUDENT (1)**. A manager can act only on a strictly lower-ranked account. API-created DEVELOPER accounts and promotion to DEVELOPER are forbidden; the first Developer is provisioned only by the startup bootstrap or an out-of-band database operation. Users cannot change or deactivate their own account or delete themselves. The system blocks actions that would remove the last active ADMIN or DEVELOPER.
-
-| Area | DEVELOPER | ADMIN | TEACHER | STUDENT |
-|---|---|---|---|---|
-| Users, Admin, Teacher profiles | Manage strictly lower roles; cannot create or manage Developers | Manage strictly lower roles | No access | No access |
-| Student profiles | Full access subject to hierarchy | Full access subject to hierarchy | GET only | No access |
-| System maintenance | Full access | Full access | No access | No access |
-| Academic endpoints | Full access | No access | CRUD with ownership checks on classes, submissions, and item scores | GET own submissions and item scores |
-
-Teachers' ownership checks are implemented for classes, submissions, and item scores. Ownership enforcement on enrollments, topics, learning outcomes, assessments, assessment items, and support activities remains incomplete; authenticated teachers currently have the endpoint-level CRUD permission for those resources. Student scoping is enforced for submissions and item scores.
-
-Account creation records the actor in `user.created_by`. Account creation, update, and deletion write structured audit log entries without password data. Profile lookup uses the existing role-specific profile tables; profile IDs are returned when the corresponding profile row exists (the Developer profile ID is always null).
-
-The current JPA mapping stores `user_type` as a string column and declares no Hibernate `CHECK` constraint. No SQL change is required for the standard schema. If an existing database has a manually added role constraint, inspect it with `SHOW CREATE TABLE \`user\`;` and remove only that custom constraint before inserting `DEVELOPER`.
-
-| Rule | Definition |
-|---|---|
-| Missing vs zero | `points_earned` is nullable, with an `is_missing` flag |
-| Item percentage | `points_earned / max_points` |
-| Topic performance (per student) | `SUM(earned) / SUM(max)` over the topic's items; missing scores are excluded and shown as "no data" |
-| Heatmap | Rows are students, columns are topics, cells are colored red to green by topic percentage |
-| Most-missed items | `1 − SUM(earned) / SUM(max)` per item across the class, sorted descending |
-| Pass rate | Share of students at or above the passing percentage (default 75%, configurable) |
-| Support flag | Student score below the teacher's threshold, or a submission past its due date |
-| Authorization | The API applies role permissions and the ownership scopes described above |
-
-## API Overview
-
-All endpoints are prefixed with `/api`. Swagger/OpenAPI is not configured in the current `pom.xml`, so there is no Swagger UI endpoint.
-
-| Feature | Endpoints |
-|---|---|
-| Authentication | `POST /auth/login`, authenticated `GET /auth/me` |
-| Account and profile management | `/users`, `/admins`, `/teachers`, `/students` |
-| System maintenance | `/system-maintenance` |
-| Academic resources | `/classes`, `/enrollments`, `/topics`, `/learning-outcomes`, `/assessments`, `/assessment-items`, `/submissions`, `/item-scores`, `/support-activities` |
-
-Login accepts `{"userIdNumber":"...","password":"..."}`. The response contains a `Bearer` token, `expiresInMs`, and the user's ID, user ID number, full name, and type. Send protected requests with `Authorization: Bearer <token>`. Invalid login credentials return `401`.
-
-The admin Users page lists each user's first name, last name, user ID number, and type. Admins can add teachers or students with `POST /api/users` using `{"firstName":"...","lastName":"...","password":"...","userType":"TEACHER"}` (or `"STUDENT"`). The backend assigns the next ID in sequence starting from `2026-0001` and hashes the password; with the current demo seed, the next ID is `2026-0009`.
-
-## Git Workflow
-
-- **Branches:** `main` (stable), `development` (integration), `feature/<module>-<name>` (work)
-- Every merge into `development` goes through a **pull request reviewed by another member**.
-- **Commit messages:** short and imperative, for example `Add CSV validation for max points`.
-- Merge `development` into `main` only at the integration checkpoints and at the final demo.
-
-**Definition of done:** the feature works end-to-end, has no console or server errors, matches the Figma screen, and is merged into `development`.
-
-## Testing
-
-```bash
-# Backend
-cd backend\tudlo
-.\mvnw.cmd test
-
-# Frontend
-cd frontend\tudlo
-npm run lint
-npm run build
-```
-
-- Backend tests use JUnit 5, Mockito, and H2. The H2 URL enables `NON_KEYWORDS=USER`, so the existing `user` table name is retained.
-- No frontend test script or component-test framework is currently defined in `package.json`; lint and production build are the configured frontend checks.
-- `DataSeeder` creates the demo users and profile rows on an empty database.
-
-### Manual full-stack login check
-
-1. Start MariaDB and create the `tudlo` database.
-2. In one terminal, set `APP_JWT_SECRET` and start the backend with `.\mvnw.cmd spring-boot:run` from `backend\tudlo`.
-3. In a second terminal, run `npm run dev` from `frontend\tudlo`.
-4. Open http://localhost:5173 and sign in with user ID `2026-0008` / password `admin123`.
-5. In browser DevTools Network, confirm `POST http://localhost:8080/api/auth/login` and the subsequent authenticated `GET http://localhost:8080/api/auth/me` both return `200`. Refresh the page to confirm the session is restored, then log out and confirm the login page returns.
-6. Try an incorrect password and confirm login is rejected with a generic error.
-
-To check the API directly from PowerShell, while the backend is running:
-
-```powershell
-$login = Invoke-RestMethod -Method Post `
-  -Uri 'http://localhost:8080/api/auth/login' `
-  -ContentType 'application/json' `
-  -Body (@{ userIdNumber = '2026-0008'; password = 'admin123' } | ConvertTo-Json)
-
-Invoke-RestMethod -Uri 'http://localhost:8080/api/auth/me' `
-  -Headers @{ Authorization = "Bearer $($login.token)" }
-```
-
-## Sprint Plan
-
-**Sprint:** Mon Nov 9 to Fri Nov 20, 2026 (10 working days)
-
-| Days | Focus |
-|---|---|
-| D1 | Scope, schema, API contract, Figma review |
-| D2–D3 | Skeletons, auth, entities, class and student management |
-| D4–D5 | Topic and outcome mapping, CSV import, **Checkpoint 1** (Fri Nov 13) |
-| D6–D8 | Dashboard, heatmap, most-missed, student history, flags, **Checkpoint 2** (Wed Nov 18) |
-| D9 | Support activities, filters, CSV export, integration fixes |
-| D10 | Final QA, documentation, demo |
-
-## Project Objectives
-
-1. Import at least 95% of valid CSV records correctly and flag invalid rows with error messages.
-2. Categorize 100% of imported assessment items by topic, learning outcome, and maximum score.
-3. Generate each dashboard report in 5 seconds or less for a class of up to 50 students.
-4. Flag students by teacher-defined thresholds and let teachers record support activities and compare follow-up results.
-5. Reach an average usability rating of at least 4.0 out of 5.0 from at least 5 teacher respondents.
-
-## Team
-
-| Member | Role |
-|---|---|
-| Gian Joebert B. Caparas | Fullstack developer and team lead |
-| Melody Ness B. Ecarma | Frontend developer |
-| Laurence Andrey M. Baraga  | Backend developer |
+> **Security Notice:** Override these values using `SEED_ADMIN_*` environment variables and change the default password immediately in any non-local environment. Once signed in as an admin, create `TEACHER` and `STUDENT` accounts via the **Users** management screen or `POST /api/users`.
 
 ---
 
-*Tudlo is a school project for CSIT321.*
+## Configuration
+
+### Backend Environment Variables
+
+Defined in [`backend/tudlo/src/main/resources/application.properties`](backend/tudlo/src/main/resources/application.properties):
+
+| Variable | Default | Description |
+|---|---|---|
+| `DB_USERNAME` | `root` | MariaDB username |
+| `DB_PASSWORD` | *(empty)* | MariaDB password |
+| `APP_JWT_SECRET` *(or `JWT_SECRET`)* | Development fallback | HS256 signing key (**must be at least 32 characters**; always set explicitly in production) |
+| `APP_JWT_EXPIRATION_MS` *(or `JWT_EXPIRATION_MS`)* | `86400000` (24h) | JWT access token lifetime in milliseconds |
+| `SEED_ADMIN_USER_ID` | `2026-0001` | Initial bootstrap admin user ID number |
+| `SEED_ADMIN_PASSWORD` | `admin123` | Initial bootstrap admin password (hashed with BCrypt on seed) |
+| `SEED_ADMIN_FIRST_NAME` | `System` | Initial bootstrap admin first name |
+| `SEED_ADMIN_LAST_NAME` | `Administrator` | Initial bootstrap admin last name |
+
+### Frontend Environment Variables
+
+Defined in [`frontend/tudlo/.env.example`](frontend/tudlo/.env.example):
+
+| Variable | Default | Description |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:8080/api` | Base URL for backend REST API requests |
+
+### CORS & Session Notes
+
+- `SecurityConfig` permits local development origins `http://localhost:5173`, `http://localhost:3000`, and `http://127.0.0.1:5173`. Update `corsConfigurationSource()` before deploying to a custom domain.
+- The frontend persists the authenticated session in `localStorage` (`tudlo_session`) to preserve login state across refreshes. For hardened production deployments, consider migrating to `HttpOnly`, `Secure`, `SameSite` cookies.
+
+---
+
+## Data Import & Sample Datasets
+
+Tudlo supports importing class lists and academic data through two mechanisms:
+
+1. **Excel Workbook Upload (`.xlsx` / `.xls`)**:
+   - Endpoint: `POST /api/class-lists/import-excel` (`multipart/form-data`, form field `file`)
+   - Powered by **Apache POI 5.3.0**
+2. **Bulk JSON Import**:
+   - Endpoint: `POST /api/class-lists/bulk-import` (`application/json`)
+
+### Included Sample Datasets
+
+The repository includes 10 pre-built Excel datasets under [`10_sample_subject_datasets/`](10_sample_subject_datasets/) for rapid testing and demos:
+
+- `Application Development.xlsx`
+- `Data Analytics.xlsx`
+- `Data Structures and Algorithms.xlsx`
+- `Database Management.xlsx`
+- `Human Computer Interaction.xlsx`
+- `Information Assurance and Security.xlsx`
+- `Networking Fundamentals.xlsx`
+- `Object Oriented Programming.xlsx`
+- `Systems Analysis and Design.xlsx`
+- `Web Development.xlsx`
+
+---
+
+## Security & Access Control
+
+Tudlo uses **stateless JWT authentication** (`Authorization: Bearer <token>`) combined with **Role-Based Access Control (RBAC)** and **resource ownership policies** (`AccessPolicy`).
+
+### Role Permissions Matrix
+
+| Resource / Capability | `ADMIN` | `TEACHER` | `STUDENT` |
+|---|---|---|---|
+| Authentication (`POST /api/auth/login`, `GET /api/auth/me`) | Full | Full | Full |
+| User Management (`/api/users`) | Full CRUD | No access | No access |
+| Sections (`GET /api/sections`) | Full CRUD | Read + Write | Read only |
+| Subject Offerings (`/api/offerings`) | Full CRUD | CRUD on owned offerings | Read enrolled offerings |
+| Subjects & Class Lists (`/api/subjects`, `/api/class-lists`) | Full CRUD | CRUD on owned offerings | Read own class list |
+| Assessments, Activities & Scores | Full CRUD | CRUD on owned offerings | Read own records & enrolled assessments |
+| Learning Gaps & Heatmaps (`/api/learning-gaps`) | Full access | Full access on owned offerings | Read own learning gaps |
+| Progress Analytics (`/api/my-progress`) | Full access | Full access on owned offerings | Read own progress & summary |
+
+- Unauthorized requests return structured JSON `401 Unauthorized` responses; insufficient role or ownership violations return `403 Forbidden`.
+
+---
+
+## API Reference
+
+All endpoints are prefixed with `/api`. Protected endpoints require the `Authorization: Bearer <token>` header.
+
+### Authentication & Users
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | Public | Authenticate with `userIdNumber` and `password`; returns JWT and user profile |
+| `GET` | `/api/auth/me` | Authenticated | Return the currently authenticated user's profile |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/users` | `ADMIN` | List, create, update, and delete user accounts |
+
+### Academic Structure & Class Lists
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` / `POST` | `/api/sections`, `/api/sections/{id}` | Authenticated / `TEACHER`, `ADMIN` | List, view, and create class sections |
+| `GET` / `POST` / `DELETE` | `/api/offerings`, `/api/offerings/{offeringId}`, `/api/offerings/teacher/{teacherId}` | `STUDENT`* / `TEACHER`, `ADMIN` | Manage subject offerings |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/subjects`, `/api/subjects/teacher/{teacherId}` | `TEACHER`, `ADMIN` | Manage subjects |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/class-lists`, `/api/class-lists/offering/{offeringId}`, `/api/class-lists/student/{studentId}` | `STUDENT`* / `TEACHER`, `ADMIN` | Manage class enrollments |
+| `POST` | `/api/class-lists/bulk-import` | `TEACHER`, `ADMIN` | Bulk import class list entries via JSON |
+| `POST` | `/api/class-lists/import-excel` | `TEACHER`, `ADMIN` | Import class list data from `.xlsx` / `.xls` |
+
+### Assessments, Activities & Scores
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/assessments`, `/api/assessments/offering/{offeringId}` | `STUDENT`* / `TEACHER`, `ADMIN` | Manage assessments per offering |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/activities`, `/api/activities/offering/{offeringId}`, `/api/activities/student/{studentId}` | `STUDENT`* / `TEACHER`, `ADMIN` | Manage learning activities |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/scores`, `/api/scores/offering/{offeringId}`, `/api/scores/student/{studentId}` | `STUDENT`* / `TEACHER`, `ADMIN` | Record and query student scores |
+
+### Learning Gaps & Progress Analytics
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/learning-gaps/offering/{offeringId}` | `TEACHER`, `ADMIN` | Retrieve learning gaps for an offering |
+| `GET` | `/api/learning-gaps/heatmap/offering/{offeringId}` | `TEACHER`, `ADMIN` | Retrieve topic performance heatmap data |
+| `GET` | `/api/learning-gaps/at-risk/teacher/{teacherId}` | `TEACHER`, `ADMIN` | List at-risk students across a teacher's offerings |
+| `GET` | `/api/learning-gaps/at-risk/offering/{offeringId}` | `TEACHER`, `ADMIN` | List at-risk students for a specific offering |
+| `GET` | `/api/learning-gaps/student/{studentId}` | `STUDENT`* / `TEACHER`, `ADMIN` | Retrieve learning gaps for a student |
+| `POST` | `/api/learning-gaps/calculate` | `TEACHER`, `ADMIN` | Trigger learning-gap recalculation |
+| `GET` | `/api/my-progress/student/{studentId}` | `STUDENT`* / `TEACHER`, `ADMIN` | Retrieve detailed student progress records |
+| `GET` | `/api/my-progress/student/{studentId}/summary` | `STUDENT`* / `TEACHER`, `ADMIN` | Retrieve aggregated student progress summary |
+| `GET` | `/api/my-progress/offering/{offeringId}` | `TEACHER`, `ADMIN` | Retrieve progress records for an offering |
+| `POST` | `/api/my-progress/calculate` | `TEACHER`, `ADMIN` | Trigger progress recalculation |
+
+*\*`STUDENT` access is strictly scoped to their own student ID and enrolled offerings.*
+
+### Quick API Smoke Test
+
+```bash
+# 1. Authenticate and capture token
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"userIdNumber":"2026-0001","password":"admin123"}' | jq -r '.token')
+
+# 2. Verify authenticated session
+curl -s http://localhost:8080/api/auth/me \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+---
+
+## Testing & Verification
+
+### Backend Tests
+
+The backend test suite uses **JUnit 5**, **Mockito**, **Spring Security Test**, and an **H2** in-memory database covering context loading, authentication flows, RBAC & resource ownership enforcement, JPA schema mappings, admin bootstrap seeding, global exception handling, and user service logic.
+
+```bash
+cd backend/tudlo
+./mvnw test          # macOS / Linux
+# .\mvnw.cmd test    # Windows PowerShell
+```
+
+### Frontend Checks
+
+```bash
+cd frontend/tudlo
+npm run lint         # ESLint static analysis
+npm run build        # Production Vite bundle verification
+```
+
+---
+
+## Contributing & Git Workflow
+
+Contributions are welcome! Please follow the repository workflow:
+
+1. **Branching Strategy**:
+   - `main` — stable, release-ready code
+   - `development` — active integration branch
+   - `feature/<module>-<description>` — feature or bugfix branches
+2. **Pull Requests**:
+   - Target `development` for feature work and include a clear summary of changes.
+   - Ensure backend tests (`mvnw test`) and frontend checks (`npm run lint && npm run build`) pass before requesting review.
+3. **Commit Style**:
+   - Use concise, imperative commit messages (e.g., `Add Excel import validation for subject offerings`).
+
+---
+
+## Academic Context & Team
+
+Developed as a capstone/course project for **CSIT321 – Applications Development and Emerging Technology** and **CSIT340 – Industry Elective** at **Cebu Institute of Technology – University (College of Computer Studies)** by **Team Groufings**.
+
+| Member | Role | GitHub |
+|---|---|---|
+| **Gian Joebert B. Caparas** | Full-Stack Developer & Team Lead | [@Gian-Caparas](https://github.com/Gian-Caparas) |
+| **Melody Ness B. Ecarma** | Frontend Developer | [@melodyecarma](https://github.com/melodyecarma) |
+| **Laurence Andrey M. Baraga** | Backend Developer | [@laurencebaraga](https://github.com/laurencebaraga) |
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
